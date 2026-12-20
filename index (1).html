@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Karaoké La lettre de Thomas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0f24;--band:#151a3a;--ink:#f6f3ea;--dim:#8d93b8;--fill:#ffd84d;--cho:#ff7f8f;--line:#2a3160}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button,input,textarea{font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--band);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--dim)}button:focus-visible,a:focus-visible{outline:3px solid var(--fill);outline-offset:2px}
+button.on{background:var(--fill);color:#1a1500;border-color:var(--fill);font-weight:600}
+a{color:var(--fill)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line)}
+header h1{font:600 20px/1.1 Fredoka,sans-serif;margin:0}
+header h1 span{color:var(--fill)}
+nav{display:flex;gap:8px}
+.fs header{display:none}
+</style>
+<header>
+  <h1>La lettre <span>· version Thomas</span></h1>
+  <nav><button id="tScene" class="on">Scène</button><button id="tSync">Synchro</button></nav>
+</header>
+
+<style>
+#scene{flex:1;display:flex;flex-direction:column}
+#stage{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 20px;gap:14px;font-family:Fredoka,sans-serif}
+.sec{margin:0;color:var(--dim);font-size:clamp(15px,2vw,22px);font-weight:500}
+.prev{margin:0;color:var(--dim);opacity:.55;font-size:clamp(20px,3vw,36px);min-height:1.2em}
+.cur{margin:0;font-weight:700;font-size:clamp(34px,6vw,84px);line-height:1.08;max-width:18ch}
+.cur .w{display:inline-block;--p:0%;background:linear-gradient(90deg,var(--fill) var(--p),var(--ink) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nxt{margin:0;color:var(--ink);opacity:.7;font-size:clamp(22px,3.4vw,42px);min-height:1.2em;max-width:22ch}
+.cho{margin-top:18px;display:flex;align-items:center;gap:14px;padding:12px 22px;border-radius:999px;border:2px solid transparent;font-size:clamp(22px,3.6vw,46px);font-weight:600;color:var(--cho);opacity:.18;transition:opacity .2s,border-color .2s}
+.cho.soon{opacity:.5}
+.cho.live{opacity:1;border-color:var(--cho);background:rgba(255,127,143,.1)}
+.cho .tag{font:600 13px/1 Inter,sans-serif;background:var(--cho);color:#2a0008;padding:6px 10px;border-radius:999px}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px 16px;border-top:1px solid var(--line);background:var(--band)}
+#bar kbd{font:600 12px Inter;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:2px 6px;margin-right:6px}
+#msg{width:100%;text-align:center;color:var(--dim);font-size:14px;margin:0}
+.fs #bar{opacity:0;transition:opacity .3s}.fs #bar:hover{opacity:1}
+label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px dashed var(--line);cursor:pointer;color:var(--dim)}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<section id="scene">
+  <div id="stage">
+    <p class="sec" id="sec"></p>
+    <p class="prev" id="prev"></p>
+    <p class="cur" id="cur"></p>
+    <p class="nxt" id="nxt"></p>
+    <div class="cho" id="cho"><span class="tag">Chœurs</span><span id="chot">Pa-ya-pa-pa, pa-pa-ya-pa</span></div>
+  </div>
+  <div id="bar">
+    <button id="bPlay"><kbd>Espace</kbd>Lecture / pause</button>
+    <button id="bAnchor"><kbd>R</kbd>Recaler</button>
+    <button id="bMinus"><kbd>←</kbd>−0,25 s</button>
+    <button id="bPlus"><kbd>→</kbd>+0,25 s</button>
+    <button id="bRestart">Recommencer</button>
+    <button id="bVid">Vidéo : petite</button>
+    <button id="bFs"><kbd>F</kbd>Plein écran</button>
+    <label class="file">Utiliser un mp3<input type="file" id="fAudio" accept="audio/*"></label>
+    <p id="msg"></p>
+  </div>
+</section>
+
+<style>
+#sync{display:none;flex:1;padding:20px;max-width:1000px;margin:0 auto;width:100%}
+.help{background:var(--band);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.help ol{margin:8px 0 0;padding-left:20px}.help li{margin:4px 0}
+#tap{display:block;width:100%;margin:18px 0;padding:26px 20px;border-radius:16px;border:2px solid var(--fill);background:#1b1d10;text-align:center;font-family:Fredoka,sans-serif;cursor:pointer}
+#tapHint{color:var(--dim);font:14px Inter;margin:0 0 6px}
+#tapNow{font-size:clamp(24px,4vw,40px);font-weight:700;margin:0}
+#tapNext{color:var(--dim);font-size:18px;margin:6px 0 0}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+.row.ch .tx{color:var(--cho)}.row.ptr{background:rgba(255,216,77,.12)}
+.row .tm{font-variant-numeric:tabular-nums;color:var(--fill)}
+.row .tm.no{color:var(--dim)}
+.row .bt{display:flex;gap:4px}.row .bt button{min-height:36px;padding:0 10px;font-size:13px}
+.shead{margin:18px 0 4px;font:600 15px Fredoka;color:var(--dim)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+details{margin:18px 0;background:var(--band);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+summary{cursor:pointer;font-weight:600}
+textarea,input[type=text]{width:100%;margin:8px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px}
+textarea{min-height:90px;font-size:14px}
+@media(max-width:600px){.row{grid-template-columns:56px minmax(0,1fr)}.row .bt{grid-column:1/-1}}
+</style>
+<section id="sync">
+  <div class="help">
+    <strong>Caler les paroles (une seule fois, environ 4 minutes)</strong>
+    <ol>
+      <li>Clique sur <b>Commencer la synchro</b> : la vidéo démarre au début, en bas à droite.</li>
+      <li>Appuie sur <b>Espace</b> au début de chaque ligne, <b>dans l'ordre et en comptant les chœurs</b>. <b>Retour arrière</b> annule le dernier appui, <b>Échap</b> arrête.</li>
+      <li>Une ligne est mal tombée ? Utilise ± 0,1 s, ou <b>Reprendre ici</b> : la vidéo repart 3 secondes avant et tu retapes à partir de cette ligne.</li>
+      <li>Ensuite, copie le code des timings (en bas) et envoie-le à Claude pour qu'il l'intègre dans le fichier.</li>
+    </ol>
+  </div>
+  <button id="tap"><p id="tapHint">Pas de synchro en cours</p><p id="tapNow">Commencer la synchro</p><p id="tapNext"></p></button>
+  <div class="tools"><button id="bSyncStart">Commencer la synchro</button><button id="bSyncStop">Arrêter</button></div>
+  <div id="list"></div>
+  <details>
+    <summary>Sauvegarder ou transférer les timings</summary>
+    <p>Les timings sont gardés dans ce navigateur. Copie ce code pour l'envoyer à Claude (il l'intègre dans le fichier) ou pour le coller sur un autre ordinateur.</p>
+    <textarea id="exp" readonly></textarea>
+    <div class="tools"><button id="bCopy">Copier</button><button id="bBaked">Revenir aux timings intégrés</button></div>
+    <textarea id="imp" placeholder="Colle ici un code de timings"></textarea>
+    <div class="tools"><button id="bImp">Importer</button></div>
+  </details>
+  <details>
+    <summary>Changer de vidéo YouTube</summary>
+    <p>Si la vidéo ne se lance pas (certaines vidéos interdisent la lecture hors de YouTube), colle le lien d'une autre version. Il faudra alors refaire la synchro.</p>
+    <input type="text" id="vidUrl" placeholder="https://www.youtube.com/watch?v=...">
+    <div class="tools"><button id="bVidSet">Utiliser cette vidéo</button></div>
+  </details>
+</section>
+
+<style>
+#vbox{position:fixed;right:16px;bottom:96px;width:240px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#vbox.big{width:min(640px,70vw)}
+#vbox iframe,#yt{width:100%;height:100%;display:block}
+@media(max-width:600px){#vbox{width:180px;bottom:150px}}
+</style>
+<div id="vbox"><div id="yt"></div></div>
+<audio id="au"></audio>
+
+<script>
+{
+const VIDEO_DEFAULT = 'RLbl47fb4mc';
+/* Timings intégrés (1re ligne = 0). START = seconde de la vidéo où commence « Paris, quatre-vingt-seize » (null = à caler avec R). */
+const BAKED = [0,1.75,3.69,5.17,7.48,9.49,11.42,13.08,14.43,17.23,18.82,21.03,22.7,24.91,26.29,29.77,31.59,33.52,35.24,37.33,39.04,40.94,42.74,44.8,46.96,48.25,50.64,54,55.03,55.68,58.13,60.1,61.81,63.75,65.25,67.18,69.19,70.89,73.01,75.22,76.66,78.89,80.33,82.7,84.25,86.39,88.55,90.88,92.4,94.17,95.97,97.66,99.3,102.57,105.87,107.32,109.41,111.58,113.95,115.3,118.16,120.2,122.33,123.84,125.9,127.85,129.45,131.29,133.14,135.31,136.89,139.15,141.22,143.26,144.77,147.85,150.16,151.73,153.8,157.3,158.45,159.88];
+const START = null;
+
+const RAW = `# Couplet 1
+Paris, quatre-vingt-seize,
+Voilà le nouveau Gleize
+Premiers pas dans l'9-3,
+Romainville trop étroit
+C’est parti pour Nogent
+On ne voit pas le temps
+Le tennis, Marne et bois
+Cette vie plein’ de joie
+# Refrain
+Et Thomas, c'est un homme
+Il est vraiment ce parigot,
+Avec dans l'chromosome
+L'Ardèche et les courses de taureaux.
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+Courses de taureaux
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+# Couplet 2
+L'été chez les mamies,
+Le 8-2 et le Gard,
+L'Isle-sur-la-Sorgue aussi :
+Les cousins en bazar.
+L'aîné d'une bande de sept,
+Grand frère attentionné,
+Et au tennis : jeu, set…
+Et match, c'est emballé !
+# Refrain
+Et Thomas, c'est un homme
+Qui aime bien mener le jeu,
+Qui rêverait d’un podium,
+A la pétanque s’il tirait mieux.
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+S’il tirait mieux
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+# Couplet 3
+Gabriel, sous l'manteau,
+Trafic de Dracaufeu,
+10 grammes par sachet,
+Un deal des plus juteux.
+Les arènes de Sidney ?
+Prises depuis le PC !
+Tous les dresseurs à pied
+En restent bouche bée.
+# Refrain
+Et Thomas, c'est un homme
+Qui aime bien ce genre de jeu,
+Capture des pokémon…
+Des verts des rouges et quelques bleues.
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+Et quelques bleues
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+# Couplet 4
+Bosseur et appliqué,
+La prépa ? Prolongée !
+Cinq demie… sans pression,
+Puis Centrale à Ly-on.
+L'Agora, les sponsors,
+Les stands, les entreprises :
+Le réservé ressort
+En patron qui maîtrise.
+# Refrain
+Et Thomas, c'est un homme
+Qui aime bien ce genre d'enjeu,
+Décroche le diplôme,
+Puis file au Québec, et adieu !
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+Québec, et adieu !
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+# Couplet 5
+Quatre ans à Montréal,
+Moins trente et la poudreuse,
+Sans famille, c'est fatal !
+La tête sous la tondeuse
+En coloc puis solo
+Tes diplômes tu auras
+C’est fini l’Cyrano
+Car Paris rappela.
+# Refrain
+Et Thomas, c'est un homme
+Qui, chez EY, joue les sérieux,
+Mais lève son verre de rhum :
+A Tahiti, sous le ciel bleu !
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+Sous le ciel bleu !
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+# Refrain final
+Et Thomas, c'est un homme
+Qui fête enfin ses trent’ années,
+Et une ptite photo pour l'album :
+Joyeux anniv', et la santé !
+(Pa-ya-pa-pa, pa-pa-ya-pa)
+Et la santé !
+(Pa-ya-pa-pa, pa-pa-ya-pa)`;
+
+const L = []; let secName = '', secN = -1;
+RAW.split('\n').map(s => s.trim()).forEach(s => {
+  if (!s) return;
+  if (s[0] === '#') { secName = s.slice(1).trim(); secN++; return; }
+  const ch = /^\(.*\)$/.test(s);
+  L.push({ sec: secName, sn: secN, ch, text: ch ? s.slice(1, -1) : s });
+});
+L.forEach((l, i) => l.first = i === 0 || L[i - 1].sn !== l.sn);
+const M = L.map((l, i) => l.ch ? -1 : i).filter(i => i >= 0);
+
+const KEY = 'karaoke-lettre-thomas-gh-v1', VKEY = 'karaoke-lettre-thomas-video';
+let times = L.map(() => null);
+const $ = id => document.getElementById(id);
+const au = $('au');
+/* src : 'yt' (lecteur YouTube), 'audio' (mp3 chargé) ou 'manual' (horloge interne, recalage à la main) */
+let src = 'manual', player = null, ytLast = { v: 0, p: 0 };
+let aOff = 0, run = false, org = 0, held = 0, started = false, sy = null, view = 'scene';
+let videoId = VIDEO_DEFAULT;
+try { videoId = localStorage.getItem(VKEY) || VIDEO_DEFAULT; } catch (e) {}
+
+const fmt = t => t == null ? '—' : `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+const say = s => $('msg').textContent = s;
+const isMedia = () => src !== 'manual';
+
+/* lecteur : YouTube ou mp3 */
+const media = {
+  time() {
+    if (src === 'yt') {
+      const v = player.getCurrentTime() || 0, p = performance.now();
+      if (v !== ytLast.v) ytLast = { v, p };
+      return player.getPlayerState() === 1 ? ytLast.v + Math.min(0.5, (p - ytLast.p) / 1000) : v;
+    }
+    return au.currentTime;
+  },
+  playing() { return src === 'yt' ? player.getPlayerState() === 1 : !au.paused; },
+  play() { src === 'yt' ? player.playVideo() : au.play().catch(() => {}); },
+  pause() { src === 'yt' ? player.pauseVideo() : au.pause(); },
+  seek(t) { src === 'yt' ? player.seekTo(t, true) : (au.currentTime = t); ytLast = { v: t, p: performance.now() }; }
+};
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, times })); } catch (e) {}
+  $('exp').value = JSON.stringify(times);
+}
+function load(arr) {
+  if (Array.isArray(arr) && arr.length === L.length && arr.every(x => x === null || typeof x === 'number')) { times = arr.slice(); return true; }
+  return false;
+}
+
+function now() {
+  if (isMedia()) return media.time() - aOff;
+  return run ? (performance.now() - org) / 1000 : held;
+}
+const OKEY = 'karaoke-lettre-thomas-off';
+let savedOff = null;
+try { const o = parseFloat(localStorage.getItem(OKEY)); if (!isNaN(o)) savedOff = o; } catch (e) {}
+const rel = () => times[0] === 0;               /* timings relatifs (1re ligne = 0) */
+const baseOff = () => rel() ? (START ?? savedOff) : 0;
+const needAnchor = () => isMedia() && baseOff() == null;
+function setNow(v) {
+  if (isMedia()) {
+    aOff = media.time() - v;
+    if (rel()) { savedOff = +aOff.toFixed(2); try { localStorage.setItem(OKEY, savedOff); } catch (e) {} }
+  } else { org = performance.now() - v * 1000; held = v; run = true; }
+  started = true;
+}
+const isStarted = () => isMedia() ? (media.playing() || media.time() > 0.1) : started;
+const timed = i => times[i] != null;
+function lastMainLE(t) { let r = null; for (const i of M) if (timed(i) && times[i] <= t) r = i; return r; }
+function nextMainGT(t) { for (const i of M) if (timed(i) && times[i] > t) return i; return null; }
+function nextTimedAfter(i, pred) { for (let j = i + 1; j < L.length; j++) if (timed(j) && pred(j)) return j; return null; }
+function mainEnd(i) { const n = nextTimedAfter(i, j => !L[j].ch); return n == null ? times[i] + 6 : Math.min(times[n], times[i] + 7); }
+function choEnd(i) {
+  const a = nextTimedAfter(i, j => L[j].ch), b = nextTimedAfter(i, j => L[j].first);
+  const c = [a, b].filter(x => x != null).map(x => times[x]);
+  return c.length ? Math.min(...c, times[i] + 9) : times[i] + 6;
+}
+
+function anchor() {
+  if (!M.some(timed)) { say('Les paroles ne sont pas encore calées : passe par l’onglet Synchro.'); return; }
+  const t0 = now(); let k;
+  if (!isStarted()) k = M.find(timed);
+  else {
+    const c = lastMainLE(t0), n = nextMainGT(t0);
+    k = (c != null && (n == null || t0 - times[c] < times[n] - t0)) ? c : n;
+  }
+  if (k == null) return;
+  setNow(times[k]);
+  if (isMedia() && !media.playing()) media.play();
+  say('Recalé sur : « ' + L[k].text + ' »' + (isMedia() && rel() ? ` (début des paroles à ${savedOff.toFixed(2).replace('.', ',')} s dans la vidéo)` : ''));
+}
+function playPause() {
+  if (isMedia()) { media.playing() ? media.pause() : media.play(); return; }
+  if (!started) { anchor(); return; }
+  if (run) { held = now(); run = false; say('En pause.'); }
+  else { org = performance.now() - held * 1000; run = true; say(''); }
+}
+function shift(d) { if (!isStarted()) return; setNow(now() + d); say(`Décalage ${d > 0 ? '+' : '−'}0,25 s`); }
+function restart() {
+  started = false; run = false; held = 0;
+  if (isMedia()) { media.pause(); media.seek(0); aOff = baseOff() ?? 0; }
+  say(!isMedia() ? 'Lance la musique à côté, puis appuie sur Espace au premier mot.'
+    : needAnchor() ? 'Appuie sur Espace pour lancer, puis sur R pile au premier mot (« Paris, quatre-vingt-seize »).'
+    : 'Appuie sur Espace pour lancer la chanson.');
+}
+function fs() {
+  try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => say('Plein écran refusé : utilise F11.')); }
+  catch (e) { say('Plein écran indisponible : utilise F11.'); }
+}
+document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fs', !!document.fullscreenElement));
+
+/* affichage scène */
+let lastKey = '';
+function drawScene() {
+  const st = isStarted() && !needAnchor(), t = now();
+  let sec = '', prev = '', cur = '', nxt = '', p = 0, cho = '', choCls = '';
+  if (!st) {
+    sec = 'Joyeux anniversaire Thomas !';
+    cur = 'La lettre, version Thomas';
+    nxt = !M.some(timed) ? 'Commence par l’onglet Synchro'
+      : needAnchor() ? (isStarted() ? 'Appuie sur R pile au premier mot : « ' : 'Espace pour lancer, puis R au premier mot : « ') + L[M[0]].text + ' »'
+      : isMedia() ? 'Appuie sur Espace pour lancer' : 'Premier mot : « ' + L[M[0]].text + ' »';
+  } else {
+    const c = lastMainLE(t);
+    const active = c != null && t < mainEnd(c);
+    const n = nextMainGT(t);
+    if (active) {
+      sec = L[c].sec + ' · tout le monde';
+      const pm = M[M.indexOf(c) - 1];
+      prev = pm != null && L[pm].sn === L[c].sn ? L[pm].text : '';
+      cur = L[c].text;
+      nxt = n != null ? L[n].text : '';
+      const dur = Math.max(0.8, Math.min((n != null ? times[n] : times[c] + 4) - times[c], 6) * 0.92);
+      p = Math.min(100, (t - times[c]) / dur * 100);
+    } else if (n != null) {
+      const left = times[n] - t;
+      sec = L[n].sec;
+      prev = left <= 3.2 ? '●'.repeat(Math.ceil(left)) : '';
+      cur = '♪';
+      nxt = L[n].text;
+      p = 100;
+    } else { sec = 'Joyeux anniv’ Thomas !'; cur = '🎉'; p = 100; }
+    let ci = null; for (let i = 0; i < L.length; i++) if (L[i].ch && timed(i) && times[i] <= t) ci = i;
+    if (ci != null && t < choEnd(ci)) { cho = L[ci].text; choCls = 'live'; }
+    else { const nc = nextTimedAfter(-1, j => L[j].ch && times[j] > t); if (nc != null && times[nc] - t < 4) { cho = L[nc].text; choCls = 'soon'; } }
+  }
+  const key = [sec, prev, cur, nxt, cho, choCls].join('|');
+  if (key !== lastKey) {
+    lastKey = key;
+    $('sec').textContent = sec; $('prev').textContent = prev; $('nxt').textContent = nxt;
+    if (cur !== curText) setCur(cur);
+    $('chot').textContent = cho || 'Pa-ya-pa-pa, pa-pa-ya-pa';
+    $('cho').className = 'cho ' + choCls;
+  }
+  fillCur(st ? p : 0);
+}
+/* remplissage mot par mot : sur un vers en deux lignes, celle du haut se remplit avant celle du bas */
+let curText = null, words = [], total = 1;
+function setCur(text) {
+  curText = text;
+  const el = $('cur'); el.textContent = ''; words = []; let pos = 0;
+  text.split(' ').forEach((w, i) => {
+    if (i) el.append(' ');
+    const s = document.createElement('span'); s.className = 'w'; s.textContent = w; el.append(s);
+    words.push({ s, a: pos, n: Math.max(1, w.length), last: -1 }); pos += w.length + 1;
+  });
+  total = Math.max(1, pos - 1);
+}
+function fillCur(p) {
+  const c = p / 100 * total;
+  for (const w of words) {
+    const v = Math.round(Math.max(0, Math.min(1, (c - w.a) / w.n)) * 100);
+    if (v !== w.last) { w.last = v; w.s.style.setProperty('--p', v + '%'); }
+  }
+}
+
+/* synchro */
+function syncStart(s) {
+  if (!isMedia()) { say(''); }
+  sy = { ptr: s, armed: !isMedia() };
+  if (isMedia()) {
+    if (rel() && baseOff() != null) { const o = baseOff(); times = times.map(x => x == null ? null : +(x + o).toFixed(2)); save(); }
+    else if (rel() && s > 0) { sy = null; drawSync(); $('tapHint').textContent = 'Va d’abord dans Scène et appuie sur R au premier mot, pour caler la vidéo.'; return; }
+    aOff = 0;
+    media.seek(Math.max(0, (s && timed(s - 1) ? times[s - 1] : 0) - 3));
+    media.play();
+  } else if (s > 0 && !timed(s - 1)) sy.ptr = 0;
+  drawSync(); $('tap').focus();
+}
+function syncStop() { sy = null; drawSync(); }
+function tap() {
+  if (!sy) { syncStart(0); return; }
+  if (isMedia()) { times[sy.ptr] = +media.time().toFixed(2); sy.ptr++; }
+  else if (sy.armed) {
+    if (sy.ptr === 0) { org = performance.now(); times[0] = 0; sy.ptr = 1; }
+    else org = performance.now() - times[sy.ptr - 1] * 1000;
+    run = true; sy.armed = false;
+  } else { times[sy.ptr] = +((performance.now() - org) / 1000).toFixed(2); sy.ptr++; }
+  save();
+  if (sy.ptr >= L.length) {
+    sy = null; drawSync();
+    $('tapHint').textContent = 'Synchro terminée !';
+    $('tapNow').textContent = 'Teste dans l’onglet Scène, puis envoie le code des timings à Claude';
+    return;
+  }
+  drawSync();
+}
+function undo() { if (!sy || sy.armed || sy.ptr === 0) return; sy.ptr--; drawSync(); }
+const lbl = l => (l.ch ? 'Chœurs : ' : '') + l.text;
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function drawSync() {
+  if (!sy) { $('tapHint').textContent = 'Pas de synchro en cours'; $('tapNow').textContent = 'Commencer la synchro'; $('tapNext').textContent = ''; }
+  else if (sy.armed && sy.ptr > 0) { $('tapHint').textContent = 'Lance la musique un peu avant et tape au début de cette ligne (repère) :'; $('tapNow').textContent = lbl(L[sy.ptr - 1]); $('tapNext').textContent = 'Ensuite : ' + lbl(L[sy.ptr]); }
+  else { $('tapHint').textContent = `Ligne ${sy.ptr + 1} / ${L.length} : tape au début de`; $('tapNow').textContent = lbl(L[sy.ptr]); $('tapNext').textContent = L[sy.ptr + 1] ? 'Ensuite : ' + lbl(L[sy.ptr + 1]) : ''; }
+  $('list').innerHTML = L.map((l, i) =>
+    (l.first ? `<p class="shead">${esc(l.sec)}</p>` : '') +
+    `<div class="row${l.ch ? ' ch' : ''}${sy && sy.ptr === i ? ' ptr' : ''}"><span class="tm${timed(i) ? '' : ' no'}">${fmt(times[i])}</span><span class="tx">${l.ch ? 'Chœurs : ' : ''}${esc(l.text)}</span><span class="bt"><button data-a="m" data-i="${i}">−0,1</button><button data-a="p" data-i="${i}">+0,1</button><button data-a="r" data-i="${i}">Reprendre ici</button></span></div>`
+  ).join('');
+}
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i;
+  if (b.dataset.a === 'r') { syncStart(i); return; }
+  if (!timed(i)) return;
+  times[i] = +Math.max(0, times[i] + (b.dataset.a === 'p' ? 0.1 : -0.1)).toFixed(2);
+  save(); drawSync();
+});
+
+function setView(v) {
+  view = v;
+  $('scene').style.display = v === 'scene' ? 'flex' : 'none';
+  $('sync').style.display = v === 'sync' ? 'block' : 'none';
+  $('tScene').classList.toggle('on', v === 'scene'); $('tSync').classList.toggle('on', v === 'sync');
+  if (v === 'scene') { sy = null; restart(); } else { if (isMedia()) media.pause(); drawSync(); }
+}
+
+$('tScene').onclick = () => setView('scene');
+$('tSync').onclick = () => setView('sync');
+$('bPlay').onclick = playPause; $('bAnchor').onclick = anchor;
+$('bMinus').onclick = () => shift(-0.25); $('bPlus').onclick = () => shift(0.25);
+$('bRestart').onclick = restart; $('bFs').onclick = fs;
+$('bVid').onclick = () => { const big = $('vbox').classList.toggle('big'); $('bVid').textContent = 'Vidéo : ' + (big ? 'grande' : 'petite'); };
+$('tap').onclick = tap;
+$('bSyncStart').onclick = () => syncStart(0); $('bSyncStop').onclick = syncStop;
+$('bCopy').onclick = () => {
+  const ta = $('exp'); ta.select();
+  try { navigator.clipboard.writeText(ta.value).then(() => $('bCopy').textContent = 'Copié !', () => $('bCopy').textContent = 'Sélectionné : fais Ctrl+C'); }
+  catch (e) { $('bCopy').textContent = 'Sélectionné : fais Ctrl+C'; }
+};
+$('bBaked').style.display = BAKED ? '' : 'none';
+$('bBaked').onclick = () => { if (load(BAKED)) { save(); drawSync(); } };
+$('bImp').onclick = () => {
+  try { if (load(JSON.parse($('imp').value))) { save(); drawSync(); $('bImp').textContent = 'Importé !'; return; } } catch (e) {}
+  $('bImp').textContent = 'Code invalide';
+};
+$('bVidSet').onclick = () => {
+  const m = $('vidUrl').value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || $('vidUrl').value.match(/^([\w-]{11})$/);
+  if (!m) { $('bVidSet').textContent = 'Lien non reconnu'; return; }
+  videoId = m[1];
+  try { localStorage.setItem(VKEY, videoId); } catch (e) {}
+  if (player && player.cueVideoById) { player.cueVideoById(videoId); src = 'yt'; }
+  $('bVidSet').textContent = 'Vidéo changée : refais la synchro';
+};
+$('fAudio').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (player && player.pauseVideo) player.pauseVideo();
+  au.src = URL.createObjectURL(f); src = 'audio'; aOff = 0;
+  say('Fichier mp3 chargé à la place de YouTube : refais la synchro avec ce fichier.');
+};
+
+document.addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const k = e.key;
+  if (k === ' ' || k === 'Spacebar') { e.preventDefault(); if (e.target.blur) e.target.blur(); view === 'sync' ? tap() : playPause(); }
+  else if (view === 'sync' && k === 'Backspace') { e.preventDefault(); undo(); }
+  else if (view === 'sync' && k === 'Escape') syncStop();
+  else if (view === 'scene' && (k === 'r' || k === 'R')) anchor();
+  else if (view === 'scene' && k === 'ArrowLeft') shift(-0.25);
+  else if (view === 'scene' && k === 'ArrowRight') shift(0.25);
+  else if (k === 'f' || k === 'F') fs();
+});
+
+/* YouTube */
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player('yt', {
+    videoId, width: '100%', height: '100%',
+    playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+    events: {
+      onReady: () => { src = 'yt'; restart(); },
+      onError: e => {
+        src = 'manual';
+        say(`La vidéo YouTube ne se lance pas ici (erreur ${e.data}). ` + (location.protocol === 'file:' ? 'Ouvre la page depuis son adresse GitHub Pages, pas en double-cliquant le fichier.' : 'Essaie une autre vidéo (onglet Synchro), ou lance la musique à côté et appuie sur R au premier mot.'));
+      }
+    }
+  });
+};
+setTimeout(() => { if (!player) say('Le lecteur YouTube ne s’est pas chargé (pas d’internet ?). Tu peux lancer la musique à côté et appuyer sur Espace au premier mot.'); }, 8000);
+
+function loop() { if (view === 'scene') drawScene(); requestAnimationFrame(loop); }
+
+if (BAKED) load(BAKED);
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) load(s.times); } catch (e) {}
+save(); setView('scene');
+say('Chargement du lecteur YouTube…');
+loop();
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
