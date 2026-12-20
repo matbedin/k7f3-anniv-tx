@@ -96,21 +96,12 @@ textarea{min-height:90px;font-size:14px}
 @media(max-width:600px){.row{grid-template-columns:56px minmax(0,1fr)}.row .bt{grid-column:1/-1}}
 </style>
 <section id="sync">
-  <div class="help">
-    <strong>Caler les paroles (une seule fois, environ 4 minutes)</strong>
-    <ol>
-      <li>Clique sur <b>Commencer la synchro</b> : la vidéo démarre au début, en bas à droite.</li>
-      <li>Appuie sur <b>Espace</b> au début de chaque ligne, <b>dans l'ordre et en comptant les chœurs</b>. <b>Retour arrière</b> annule le dernier appui, <b>Échap</b> arrête.</li>
-      <li>Une ligne est mal tombée ? Utilise ± 0,1 s, ou <b>Reprendre ici</b> : la vidéo repart 3 secondes avant et tu retapes à partir de cette ligne.</li>
-      <li>Ensuite, copie le code des timings (en bas) et envoie-le à Claude pour qu'il l'intègre dans le fichier.</li>
-    </ol>
-  </div>
   <button id="tap"><p id="tapHint">Pas de synchro en cours</p><p id="tapNow">Commencer la synchro</p><p id="tapNext"></p></button>
   <div class="tools"><button id="bSyncStart">Commencer la synchro</button><button id="bSyncStop">Arrêter</button></div>
   <div id="list"></div>
   <details>
     <summary>Sauvegarder ou transférer les timings</summary>
-    <p>Les timings sont gardés dans ce navigateur. Copie ce code pour l'envoyer à Claude (il l'intègre dans le fichier) ou pour le coller sur un autre ordinateur.</p>
+    <p>Les timings sont gardés dans ce navigateur. Envoyez moi les chiffres et je me chargerai d'éditer le fichier :).</p>
     <textarea id="exp" readonly></textarea>
     <div class="tools"><button id="bCopy">Copier</button><button id="bBaked">Revenir aux timings intégrés</button></div>
     <textarea id="imp" placeholder="Colle ici un code de timings"></textarea>
